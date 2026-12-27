@@ -120,6 +120,7 @@ fun AppRoot(currentUser: FirebaseUser) {
     }
 
     val statusMessage by kumiViewModel.statusMessage.collectAsStateWithLifecycle()
+    val aiUiState by aiViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(statusMessage) {
@@ -236,6 +237,12 @@ fun AppRoot(currentUser: FirebaseUser) {
                                 userName = currentUser.displayName.orEmpty(),
                                 onNavigateToLab = { selectedTabName = KumiTab.LAB.name },
                                 onNavigateToAi = { selectedTabName = KumiTab.AI.name },
+                                onEmitCommand = { prompt, logLabel ->
+                                    kumiViewModel.recordReferenceCheck(logLabel, "CMD-CO")
+                                    aiViewModel.sendMessage(prompt)
+                                    selectedTabName = KumiTab.AI.name
+                                },
+                                isAiBusy = aiUiState.isLoading,
                                 modifier = contentModifier
                             )
                             KumiTab.LAB -> CantorLabScreen(

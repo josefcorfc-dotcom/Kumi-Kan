@@ -255,6 +255,23 @@ class KumiViewModel(
         }
     }
 
+    fun recordReferenceCheck(label: String, statusCode: String) {
+        val metrics = _collatzMetrics.value
+        viewModelScope.launch {
+            val result = repository.addTelemetryLog(
+                nodeId = "MX-SQ-3000",
+                category = LogCategory.PROVISION,
+                summary = "Verificación local [$statusCode]: $label",
+                entropyValue = metrics.entropyBits * 100.0
+            )
+            _statusMessage.value = if (result.isSuccess) {
+                "Revisión '$label' registrada en la bitácora."
+            } else {
+                result.exceptionOrNull()?.localizedMessage ?: "No se pudo registrar la revisión."
+            }
+        }
+    }
+
     fun deleteExperiment(id: String) {
         viewModelScope.launch {
             val result = repository.deleteExperiment(id)

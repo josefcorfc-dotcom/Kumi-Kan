@@ -48,7 +48,7 @@ class AiViewModel(
                 ChatMessage(
                     id = 1L,
                     fromUser = false,
-                    text = "Consola IA de KUMI KAN v26.5 lista. Puedo revisar los límites de Hamming (m=167, m=1000, m=5000), la construcción de Cantor, la entropía 3x+1 o analizar una imagen técnica.",
+                    text = "# Bienvenido, Perito Cantoriano Leyva. KUMI KAN v26.5 (ℵ₀ | NEUROBIN) está listo para revisar los límites de Hamming (m=167, m=1000, m=5000), la construcción de Cantor, la entropía 3x+1 o analizar una imagen técnica.",
                     mode = AiMode.CHAT
                 )
             )

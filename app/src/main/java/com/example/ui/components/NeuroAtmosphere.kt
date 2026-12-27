@@ -35,24 +35,49 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.AlephSky
 import com.example.ui.theme.CoGold
 import com.example.ui.theme.DeepSlate
+import com.example.ui.theme.IndustrialAmber
 import com.example.ui.theme.SlateCard
 import com.example.ui.theme.SlateOutline
 import com.example.ui.theme.SuccessEmerald
 import com.example.ui.theme.TransfinitePurple
 
+private val TRANSFINITE_LEFT_LINES = listOf(
+    "ALEPH_AEA_V25_STABLE",
+    "ℵ₀_CARDINAL_SYNC",
+    "NODE_SAN_QUINTIN_ACTIVE",
+    "LA VIDA ES COMPLICADA PERO MUY HERMOSA",
+    "WELDING_PRECISION_AV1_5K",
+    "EL MUNDO NO SE DETIENE",
+    "TMPRSS11C_PROTEIN_LINK"
+)
+
+private val TRANSFINITE_RIGHT_LINES = listOf(
+    "POST_QUANTUM_RESILIENCE",
+    "GEO_ESTACIONAL_V26.5",
+    "CANTORIANO_LEYVA_LAB",
+    "NEUROBIN_HAMMING_ENGINE",
+    "SOBERANIA_TECNOLOGICA_MX",
+    "RESONANCIA_8750HZ_REF",
+    "CANTOR_TERNA_3^-N"
+)
+
 /**
- * Full-bleed atmospheric backdrop recreating the HTML neuro-grid and slow scanline sweep.
+ * Full-bleed atmospheric backdrop recreating the HTML neuro-grid, dual binary-scroll stream,
+ * and slow scanline sweep.
  */
 @Composable
 fun NeuroAtmosphereBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "scanline")
+    val infiniteTransition = rememberInfiniteTransition(label = "atmosphere")
     val scanProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -61,6 +86,15 @@ fun NeuroAtmosphereBackground(
             repeatMode = RepeatMode.Restart
         ),
         label = "scan_y"
+    )
+    val scrollProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 38000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "binary_scroll"
     )
 
     Box(
@@ -117,7 +151,63 @@ fun NeuroAtmosphereBackground(
                 strokeWidth = 2.dp.toPx()
             )
         }
+
+        // Dual vertical scrolling transfinite data stream layer
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp)
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                    alpha = 0.13f
+                }
+        ) {
+            TransfiniteStreamColumn(
+                lines = TRANSFINITE_LEFT_LINES,
+                color = AlephSky,
+                progress = scrollProgress,
+                alignEnd = false,
+                modifier = Modifier.weight(1f)
+            )
+            TransfiniteStreamColumn(
+                lines = TRANSFINITE_RIGHT_LINES,
+                color = IndustrialAmber,
+                progress = (scrollProgress + 0.5f) % 1f,
+                alignEnd = true,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
         content()
+    }
+}
+
+@Composable
+private fun TransfiniteStreamColumn(
+    lines: List<String>,
+    color: Color,
+    progress: Float,
+    alignEnd: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .graphicsLayer {
+                translationY = (0.5f - progress) * 420f
+            }
+            .padding(vertical = 24.dp),
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start
+    ) {
+        (lines + lines).forEach { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.labelSmall,
+                color = color,
+                textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                maxLines = 1,
+                modifier = Modifier.padding(vertical = 10.dp)
+            )
+        }
     }
 }
 
