@@ -1,0 +1,6 @@
+{
+  "name": "KUMI KAN",
+  "description": "Consola científica y laboratorio conceptual NeuroBIN (KUMI KAN v26.5) con simulador de vectores binarios Hamming/Cantor, medidor de entropía 3x+1, análisis multimodal con Gemini y registros sincronizados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

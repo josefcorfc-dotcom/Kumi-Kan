@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "CantorExperiment": {
+      "title": "CantorExperiment",
+      "description": "Saved NeuroBIN Hamming similarity and finite Cantor construction simulation run.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short label for the experiment run (1-80 chars)." },
+        "vectorLengthM": { "type": "integer", "description": "Binary vector length m (1-100000)." },
+        "cantorDepthN": { "type": "integer", "description": "Finite Cantor iteration depth n (1-10)." },
+        "thresholdH": { "type": "number", "description": "Core similarity threshold H (0.0-1.0)." },
+        "thresholdEps": { "type": "number", "description": "Envelope similarity threshold epsilon (0.0-1.0)." },
+        "hammingDistanceD": { "type": "integer", "description": "Measured or simulated Hamming distance d (0-100000)." },
+        "collatzSeed": { "type": "integer", "description": "Positive Collatz 3x+1 seed (1-1000000)." },
+        "notes": { "type": "string", "description": "Optional analytical notes (<=1000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "vectorLengthM",
+        "cantorDepthN",
+        "thresholdH",
+        "thresholdEps",
+        "hammingDistanceD",
+        "collatzSeed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TelemetryLog": {
+      "title": "TelemetryLog",
+      "description": "Chronological operational or simulation event recorded for the user's node.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "nodeId": { "type": "string", "description": "Reference node label such as MX-SQ-3000." },
+        "category": { "type": "string", "enum": ["TELEMETRY", "CANTOR", "AI_AUDIT", "PROVISION"], "description": "Event category." },
+        "summary": { "type": "string", "description": "Concise event summary (1-240 chars)." },
+        "entropyValue": { "type": "number", "description": "Recorded Collatz entropy snapshot (0-1000000)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "nodeId", "category", "summary", "entropyValue", "createdAt"]
+    },
+    "AiNote": {
+      "title": "AiNote",
+      "description": "Saved Gemini AI analytical response for later inspection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "prompt": { "type": "string", "description": "Prompt text submitted by the user (1-2000 chars)." },
+        "response": { "type": "string", "description": "Generated AI response text (1-12000 chars)." },
+        "mode": { "type": "string", "enum": ["CHAT", "FAST", "VISION", "REVIEW"], "description": "Inference mode used." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "prompt", "response", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/experiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/CantorExperiment" },
+      "description": "User-isolated NeuroBIN Cantor/Hamming experiment runs."
+    },
+    "/users/{userId}/telemetry_logs/{logId}": {
+      "schema": { "$ref": "#/entities/TelemetryLog" },
+      "description": "User-isolated operational telemetry and simulation logs."
+    },
+    "/users/{userId}/ai_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/AiNote" },
+      "description": "User-isolated saved AI analysis notes."
+    }
+  }
+}

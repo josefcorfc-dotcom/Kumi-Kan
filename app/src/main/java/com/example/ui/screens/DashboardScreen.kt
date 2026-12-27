@@ -1,0 +1,437 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import com.example.R
+import com.example.core.NeuroBinMath
+import com.example.data.StreamUiState
+import com.example.ui.components.CoConceptualStamp
+import com.example.ui.components.CollatzEntropyGauge
+import com.example.ui.components.HyperCardinalCard
+import com.example.ui.components.StatusPulseBadge
+import com.example.ui.theme.AlephSky
+import com.example.ui.theme.CoGold
+import com.example.ui.theme.DeepSlate
+import com.example.ui.theme.IndustrialAmber
+import com.example.ui.theme.SlateOutline
+import com.example.ui.theme.SuccessEmerald
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.TransfinitePurple
+import com.example.viewmodel.KumiViewModel
+
+@Composable
+fun DashboardScreen(
+    viewModel: KumiViewModel,
+    userName: String,
+    onNavigateToLab: () -> Unit,
+    onNavigateToAi: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val labParams by viewModel.labParams.collectAsStateWithLifecycle()
+    val collatz by viewModel.collatzMetrics.collectAsStateWithLifecycle()
+    val device by viewModel.deviceTelemetry.collectAsStateWithLifecycle()
+    val experimentsState by viewModel.experimentsState.collectAsStateWithLifecycle()
+    val logsState by viewModel.logsState.collectAsStateWithLifecycle()
+    val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
+
+    val binaryPulse = remember(collatz.seed, collatz.currentValue) {
+        NeuroBinMath.toBinaryPulseLine(collatz.seed + (collatz.currentValue % 17L).toInt(), 52)
+    }
+    val hamming = remember(labParams) {
+        NeuroBinMath.analyzeHamming(
+            m = labParams.vectorLengthM,
+            d = labParams.hammingDistanceD,
+            thresholdH = labParams.thresholdH,
+            thresholdEps = labParams.thresholdEps
+        )
+    }
+
+    val expCount = (experimentsState as? StreamUiState.Success)?.data?.size ?: 0
+    val logCount = (logsState as? StreamUiState.Success)?.data?.size ?: 0
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // 1. Node Status Header Card
+        item {
+            HyperCardinalCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = AlephSky.copy(alpha = 0.35f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusPulseBadge(label = "NODO MX-SQ-3000 · LOCAL", color = SuccessEmerald)
+                    CoConceptualStamp(text = "v26.5")
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "KUMI KAN · NeuroBIN",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TextPrimary
+                )
+                Text(
+                    text = "Operador: ${userName.ifBlank { stringResource(R.string.author_name) }} · ORCID ${stringResource(R.string.author_orcid)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    color = DeepSlate.copy(alpha = 0.7f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, SlateOutline)
+                ) {
+                    Text(
+                        text = binaryPulse,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AlephSky.copy(alpha = 0.72f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+
+        // 2. Hero visual banner
+        item {
+            val previewPainter = if (LocalInspectionMode.current) {
+                painterResource(R.drawable.neurobin_hero_banner_1798364018280)
+            } else {
+                null
+            }
+            AsyncImage(
+                model = R.drawable.neurobin_hero_banner_1798364018280,
+                contentDescription = "Representación de pulsos binarios sobre intervalos fractales de Cantor",
+                placeholder = previewPainter,
+                error = previewPainter,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(21f / 9f)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+        }
+
+        // 3. Real-time Collatz (3x+1) Analog Entropy Gauge
+        item {
+            HyperCardinalCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = CoGold.copy(alpha = 0.3f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ShowChart,
+                            contentDescription = null,
+                            tint = CoGold,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.label_entropy_gauge),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = CoGold
+                        )
+                    }
+                    Text(
+                        text = "kumi-aleph-engine",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                CollatzEntropyGauge(metrics = collatz)
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { viewModel.recordTelemetrySnapshot() },
+                    enabled = !isSaving,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CoGold,
+                        contentColor = DeepSlate
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("record_telemetry_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Save,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_log_telemetry),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+
+        // 4. Key Metrics Row (Hamming H vs Epsilon)
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                StatCard(
+                    modifier = Modifier.weight(1f),
+                    title = "Límite H (${"%.4f".format(labParams.thresholdH)})",
+                    value = "d ≤ ${hamming.maxDiscH}",
+                    subtitle = "m=${labParams.vectorLengthM} · ${if (hamming.passesCoreH) "CUMPLE" else "EXCEDE"}",
+                    accent = if (hamming.passesCoreH) SuccessEmerald else IndustrialAmber
+                )
+                StatCard(
+                    modifier = Modifier.weight(1f),
+                    title = "Límite ε (${"%.4f".format(labParams.thresholdEps)})",
+                    value = "d ≤ ${hamming.maxDiscEps}",
+                    subtitle = "β=${"%.5f".format(hamming.similarityBeta)}",
+                    accent = if (hamming.passesEnvelopeEps) AlephSky else IndustrialAmber
+                )
+            }
+        }
+
+        // 5. Real Device Telemetry Card
+        item {
+            HyperCardinalCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Memory,
+                            contentDescription = null,
+                            tint = TransfinitePurple,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "TELEMETRÍA REAL DEL DISPOSITIVO",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TransfinitePurple
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.NetworkCheck,
+                            contentDescription = null,
+                            tint = SuccessEmerald,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = device.networkTransport,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SuccessEmerald
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "${device.deviceLabel} · Android ${device.androidVersion} (API ${device.apiLevel}) · ${device.primaryAbi}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { device.memoryRatio },
+                    color = AlephSky,
+                    trackColor = Color(0xFF1E293B),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Heap JVM: ${device.heapUsedMb} / ${device.heapMaxMb} MB",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    Text(
+                        text = "Uptime: ${device.uptimeMinutes} min",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
+            }
+        }
+
+        // 6. Quick Actions & Synced Counters
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                QuickNavButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("quick_nav_lab"),
+                    icon = Icons.Filled.Science,
+                    label = "Laboratorio Cantor",
+                    detail = "$expCount guardados",
+                    accent = AlephSky,
+                    onClick = onNavigateToLab
+                )
+                QuickNavButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("quick_nav_ai"),
+                    icon = Icons.Filled.AutoAwesome,
+                    label = "Copiloto IA",
+                    detail = "$logCount eventos",
+                    accent = TransfinitePurple,
+                    onClick = onNavigateToAi
+                )
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.disclaimer_conceptual),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun StatCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    value: String,
+    subtitle: String,
+    accent: Color
+) {
+    HyperCardinalCard(
+        modifier = modifier,
+        borderColor = accent.copy(alpha = 0.28f)
+    ) {
+        Text(text = title, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            color = accent
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+    }
+}
+
+@Composable
+private fun QuickNavButton(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    label: String,
+    detail: String,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = accent.copy(alpha = 0.08f),
+            contentColor = accent
+        ),
+        contentPadding = PaddingValues(14.dp),
+        modifier = modifier.height(78.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary
+            )
+        }
+    }
+}

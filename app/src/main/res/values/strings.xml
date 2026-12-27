@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">KUMI KAN</string>
+    <string name="app_subtitle">NeuroBIN · Consola Operativa v26.5</string>
+    <string name="node_reference_id">MX-SQ-3000</string>
+    <string name="author_name">José Francisco Cantoriano Leyva</string>
+    <string name="author_orcid">0009-0007-6963-1205</string>
+    <string name="nav_dashboard">Nodo</string>
+    <string name="nav_lab">Cantor</string>
+    <string name="nav_ai">IA</string>
+    <string name="nav_manifest">Dossier</string>
+    <string name="auth_title">KUMI KAN v26.5</string>
+    <string name="auth_tagline">Laboratorio Conceptual NeuroBIN · Consola Operativa</string>
+    <string name="auth_description">Simula vectores binarios con distancia de Hamming, construcciones finitas de Cantor, telemetría de entropía 3x+1 y análisis multimodal con IA sincronizado en la nube.</string>
+    <string name="action_sign_in_google">Continuar con Google</string>
+    <string name="action_sign_out">Cerrar sesión</string>
+    <string name="action_save_experiment">Guardar experimento</string>
+    <string name="action_log_telemetry">Registrar telemetría</string>
+    <string name="action_pick_image">Analizar imagen</string>
+    <string name="action_send_prompt">Enviar consulta</string>
+    <string name="action_speak_response">Escuchar respuesta</string>
+    <string name="action_stop_speaking">Detener voz</string>
+    <string name="action_save_ai_note">Guardar en dossier</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="label_fast_mode">Rápido</string>
+    <string name="label_deep_mode">Análisis</string>
+    <string name="label_entropy_gauge">Entropía Collatz (3x+1)</string>
+    <string name="label_empty_experiments">Aún no hay experimentos guardados. Ajusta m, n o d y pulsa Guardar experimento.</string>
+    <string name="label_empty_logs">Sin eventos registrados en este nodo todavía.</string>
+    <string name="label_empty_ai_notes">Las respuestas de IA que guardes aparecerán aquí.</string>
+    <string name="disclaimer_conceptual">Propuesta conceptual en evaluación independiente. No sustituye revisión matemática formal, no ejecuta operaciones bursátiles reales ni representa a ningún organismo oficial.</string>
+</resources>

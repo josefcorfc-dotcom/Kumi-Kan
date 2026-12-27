@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidExperiment(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.vectorLengthM is int && data.vectorLengthM >= 1 && data.vectorLengthM <= 100000 &&
+        data.cantorDepthN is int && data.cantorDepthN >= 1 && data.cantorDepthN <= 10 &&
+        data.thresholdH is number && data.thresholdH >= 0.0 && data.thresholdH <= 1.0 &&
+        data.thresholdEps is number && data.thresholdEps >= 0.0 && data.thresholdEps <= 1.0 &&
+        data.hammingDistanceD is int && data.hammingDistanceD >= 0 && data.hammingDistanceD <= 100000 &&
+        data.collatzSeed is int && data.collatzSeed >= 1 && data.collatzSeed <= 1000000 &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 1000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTelemetryLog(data, userId) {
+      return data.userId == userId &&
+        data.nodeId is string && data.nodeId.size() >= 1 && data.nodeId.size() <= 64 &&
+        data.category in ['TELEMETRY', 'CANTOR', 'AI_AUDIT', 'PROVISION'] &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+        data.entropyValue is number && data.entropyValue >= 0.0 && data.entropyValue <= 1000000.0 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAiNote(data, userId) {
+      return data.userId == userId &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+        data.response is string && data.response.size() >= 1 && data.response.size() <= 12000 &&
+        data.mode in ['CHAT', 'FAST', 'VISION', 'REVIEW'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId}/experiments/{experimentId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(experimentId);
+      allow create: if isOwner(userId) &&
+        isValidId(experimentId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'vectorLengthM', 'cantorDepthN',
+          'thresholdH', 'thresholdEps', 'hammingDistanceD', 'collatzSeed',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'vectorLengthM', 'cantorDepthN',
+          'thresholdH', 'thresholdEps', 'hammingDistanceD', 'collatzSeed',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidExperiment(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(experimentId) &&
+        isValidExperiment(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'vectorLengthM', 'cantorDepthN',
+          'thresholdH', 'thresholdEps', 'hammingDistanceD', 'collatzSeed',
+          'notes', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(experimentId);
+    }
+
+    match /users/{userId}/telemetry_logs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+      allow create: if isOwner(userId) &&
+        isValidId(logId) &&
+        incoming().keys().hasAll(['userId', 'nodeId', 'category', 'summary', 'entropyValue', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'nodeId', 'category', 'summary', 'entropyValue', 'createdAt']) &&
+        isValidTelemetryLog(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+
+    match /users/{userId}/ai_notes/{noteId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow create: if isOwner(userId) &&
+        isValidId(noteId) &&
+        incoming().keys().hasAll(['userId', 'prompt', 'response', 'mode', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'prompt', 'response', 'mode', 'createdAt']) &&
+        isValidAiNote(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+  }
+}
