@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.core.NeuroBINGenerativeEngine
 import com.example.core.NeuroBinMath
 import com.example.data.StreamUiState
 import com.example.ui.components.AlephResonanceCard
@@ -69,6 +70,7 @@ import com.example.ui.components.CollatzEntropyGauge
 import com.example.ui.components.CommandDeckCard
 import com.example.ui.components.HyperCardinalCard
 import com.example.ui.components.KumiFooter
+import com.example.ui.components.OmegaEngineCard
 import com.example.ui.components.SanQuintinRadarCard
 import com.example.ui.components.StatusPulseBadge
 import com.example.ui.components.TerminalLogCard
@@ -479,6 +481,27 @@ fun DashboardScreen(
                     )
                 }
             }
+        }
+
+        // 5a. NEUROBIN ALEPH-Σ v28.3.1-OMEGA Reference Parameter Block
+        item {
+            val omegaConfig = remember { NeuroBINGenerativeEngine.defaultConfig }
+            OmegaEngineCard(
+                config = omegaConfig,
+                isBusy = isAiBusy,
+                onSaveSnapshot = {
+                    viewModel.recordReferenceCheck(
+                        "Bloque ${omegaConfig.engineVersion} (${omegaConfig.nodeId})",
+                        "OMEGA-28.3.1"
+                    )
+                },
+                onReviewWithAi = {
+                    onEmitCommand(
+                        NeuroBINGenerativeEngine.buildTechnicalReviewPrompt(omegaConfig),
+                        "Revisión ${omegaConfig.engineVersion}"
+                    )
+                }
+            )
         }
 
         // 5b. Geo-Resilient Radar (San Quintín) & Aleph Resonance 8750 Hz
