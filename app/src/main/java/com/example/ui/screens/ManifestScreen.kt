@@ -47,6 +47,8 @@ import com.example.data.LogCategory
 import com.example.data.StreamUiState
 import com.example.data.TelemetryLog
 import com.example.ui.components.CoConceptualStamp
+import com.example.ui.components.GOOGLE_ADS_CUSTOMER_ID
+import com.example.ui.components.GoogleAdsAccountCard
 import com.example.ui.components.HyperCardinalCard
 import com.example.ui.theme.AlephSky
 import com.example.ui.theme.AlertRose
@@ -136,6 +138,20 @@ fun ManifestScreen(
                     Text(stringResource(R.string.action_sign_out), style = MaterialTheme.typography.labelLarge)
                 }
             }
+        }
+
+        // 1b. Google Ads Account Reference (Creator Program Compliant)
+        item {
+            GoogleAdsAccountCard(
+                customerId = GOOGLE_ADS_CUSTOMER_ID,
+                statusLabel = "Config. en curso",
+                onRecordStatus = {
+                    viewModel.recordReferenceCheck(
+                        "Google Ads $GOOGLE_ADS_CUSTOMER_ID (Config. en curso)",
+                        "ADS-REF"
+                    )
+                }
+            )
         }
 
         // 2. Honest Scientific Review Dossier Card
