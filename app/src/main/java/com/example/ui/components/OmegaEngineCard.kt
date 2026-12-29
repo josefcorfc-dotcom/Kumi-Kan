@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ButtonDefaults
@@ -37,9 +38,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.NeuroBINEngineConfig
 import com.example.core.NeuroBINGenerativeEngine
+import com.example.core.RegulatoryParameterRequirement
 import com.example.ui.theme.AlephSky
 import com.example.ui.theme.CoGold
 import com.example.ui.theme.DeepSlate
+import com.example.ui.theme.IndustrialAmber
 import com.example.ui.theme.SlateOutlineSubtle
 import com.example.ui.theme.SuccessEmerald
 import com.example.ui.theme.TextMuted
@@ -98,17 +101,64 @@ fun OmegaEngineCard(
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            CoConceptualStamp(text = "REF. ${config.namespace}")
+            CoConceptualStamp(text = "PROPUESTA")
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Identity / Seal / Pulse metadata chips
+        // Regulatory Governance Banner (explicit requirement from user)
+        Surface(
+            color = IndustrialAmber.copy(alpha = 0.10f),
+            border = BorderStroke(1.dp, IndustrialAmber.copy(alpha = 0.45f)),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("regulatory_governance_banner")
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Gavel,
+                        contentDescription = null,
+                        tint = IndustrialAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "GOBERNANZA REGULATORIA REQUERIDA",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp
+                        ),
+                        color = CoGold
+                    )
+                }
+                Text(
+                    text = "Los parámetros operativos definitivos deben ser establecidos por el órgano regulador competente antes de cualquier integración en infraestructura.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextPrimary
+                )
+                OmegaMetaRow(label = "ESTADO", value = config.governanceStatus.label, valueColor = IndustrialAmber)
+                OmegaMetaRow(label = "AUTORIDAD", value = config.regulatoryAuthority, valueColor = TextSecondary)
+                OmegaMetaRow(label = "ALCANCE", value = config.integrationScope, valueColor = SuccessEmerald)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Identity / Seal / Pulse metadata
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             OmegaMetaRow(label = "CUSTODIA", value = config.operatorCode, valueColor = CoGold)
-            OmegaMetaRow(label = "SELLO", value = config.sealLabel, valueColor = TransfinitePurple)
-            OmegaMetaRow(label = "PULSO_REF", value = "${config.frequencyGHz} · ${config.pulseTag}", valueColor = SuccessEmerald)
-            OmegaMetaRow(label = "CIFRADO_REF", value = snap.cipherTag, valueColor = TextPrimary)
+            OmegaMetaRow(label = "SELLO_REF", value = config.sealLabel, valueColor = TransfinitePurple)
+            OmegaMetaRow(label = "PULSO_REF", value = "${config.frequencyGHz} · ${config.pulseTag}", valueColor = AlephSky)
+            OmegaMetaRow(label = "CIFRADO", value = snap.cipherTag, valueColor = TextPrimary)
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -116,8 +166,8 @@ fun OmegaEngineCard(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "INSTANTÁNEA DE REFERENCIA REGISTRADA",
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+            text = "VALORES PROPUESTOS (NO APROBADOS POR REGULADOR)",
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
             color = TextMuted
         )
 
@@ -139,7 +189,7 @@ fun OmegaEngineCard(
                 OmegaMetricTile(
                     title = "Latencia RTM / E2E",
                     value = "${snap.rtmLatencyLabel} / ${snap.e2eLatencyLabel}",
-                    detail = "Perfil de referencia",
+                    detail = "Valor propuesto (no aprobado)",
                     accent = AlephSky,
                     modifier = Modifier.weight(1f)
                 )
@@ -199,10 +249,27 @@ fun OmegaEngineCard(
             )
         }
 
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = TextPrimary.copy(alpha = 0.08f))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Parameters pending regulatory establishment
+        Text(
+            text = "PARÁMETROS SUJETOS AL ÓRGANO REGULADOR",
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+            color = IndustrialAmber
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            config.regulatoryRequirements.forEach { item ->
+                RegulatoryRequirementRow(item = item)
+            }
+        }
+
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Parámetros declarados por el operador para documentación y revisión técnica; no son mediciones de hardware en vivo, certificaciones criptográficas ni enlaces a entidades externas.",
+            text = "${config.approvalStatus}. Esta tarjeta documenta valores de referencia en entorno aislado; no representa telemetría en vivo ni integración productiva.",
             style = MaterialTheme.typography.bodySmall,
             color = TextMuted
         )
@@ -230,7 +297,7 @@ fun OmegaEngineCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Save,
-                    contentDescription = "Guardar bloque OMEGA en Firestore",
+                    contentDescription = "Guardar estado y propuesta OMEGA en Firestore",
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -258,7 +325,7 @@ fun OmegaEngineCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.AutoAwesome,
-                    contentDescription = "Revisar parámetros OMEGA con Copiloto IA",
+                    contentDescription = "Evaluar requisitos regulatorios con Copiloto IA",
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -267,6 +334,49 @@ fun OmegaEngineCard(
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RegulatoryRequirementRow(item: RegulatoryParameterRequirement) {
+    Surface(
+        color = DeepSlate.copy(alpha = 0.62f),
+        border = BorderStroke(1.dp, IndustrialAmber.copy(alpha = 0.22f)),
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.domain,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = TextPrimary
+                )
+                Text(
+                    text = item.requirement,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                    color = TextSecondary
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(
+                color = IndustrialAmber.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(6.dp)
+            ) {
+                Text(
+                    text = item.statusLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = IndustrialAmber,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                 )
             }
         }

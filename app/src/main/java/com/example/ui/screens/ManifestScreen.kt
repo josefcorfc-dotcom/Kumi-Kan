@@ -186,6 +186,20 @@ fun ManifestScreen(
                 VerificationRow("m = 1000, n = 4", "d ≤ 0 vs d ≤ 6 · 16 interv. (1/81)", "Coherente")
                 VerificationRow("m = 5000", "d ≤ 1 vs d ≤ 30", "Núcleo admite 1")
                 Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    color = IndustrialAmber.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, IndustrialAmber.copy(alpha = 0.38f)),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Gobernanza operativa: los parámetros de operación, seguridad, privacidad y criterios de aceptación para cualquier integración de infraestructura deben ser establecidos por el órgano regulador competente. Esta aplicación no sustituye evaluación independiente ni otorga autorización regulatoria.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CoGold,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.disclaimer_conceptual),
                     style = MaterialTheme.typography.bodySmall,
