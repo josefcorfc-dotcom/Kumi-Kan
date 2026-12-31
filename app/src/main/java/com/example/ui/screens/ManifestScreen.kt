@@ -47,7 +47,9 @@ import com.example.data.LogCategory
 import com.example.data.StreamUiState
 import com.example.data.TelemetryLog
 import com.example.ui.components.CoConceptualStamp
+import com.example.ui.components.DataProtectionLegalCard
 import com.example.ui.components.GOOGLE_ADS_CUSTOMER_ID
+import com.example.ui.components.GemmaAndOpenLicensesCard
 import com.example.ui.components.GoogleAdsAccountCard
 import com.example.ui.components.HyperCardinalCard
 import com.example.ui.theme.AlephSky
@@ -70,6 +72,7 @@ fun ManifestScreen(
     userEmail: String,
     userName: String,
     onSignOut: () -> Unit,
+    onAskAi: (prompt: String, logLabel: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val logsState by viewModel.logsState.collectAsStateWithLifecycle()
@@ -151,6 +154,26 @@ fun ManifestScreen(
                         "ADS-REF"
                     )
                 }
+            )
+        }
+
+        // 1c. Gemma & Open-Source Software Licenses
+        item {
+            GemmaAndOpenLicensesCard(
+                onSaveSelection = { entry ->
+                    viewModel.recordReferenceCheck(
+                        "Licencia seleccionada: ${entry.name} (${entry.kind.label})",
+                        "LIC-${entry.id.uppercase()}"
+                    )
+                },
+                onAskAi = onAskAi
+            )
+        }
+
+        // 1d. LFPDPPP Data Protection Reference (Mexico, DOF 05-07-2010)
+        item {
+            DataProtectionLegalCard(
+                onAskAiArcoReview = onAskAi
             )
         }
 

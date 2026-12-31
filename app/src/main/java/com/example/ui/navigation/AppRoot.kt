@@ -260,6 +260,11 @@ fun AppRoot(currentUser: FirebaseUser) {
                                 onSignOut = {
                                     signOut(credentialManager = credentialManager, scope = scope)
                                 },
+                                onAskAi = { prompt, logLabel ->
+                                    kumiViewModel.recordReferenceCheck(logLabel, "LIC-AI")
+                                    aiViewModel.sendMessage(prompt)
+                                    selectedTabName = KumiTab.AI.name
+                                },
                                 modifier = contentModifier
                             )
                         }

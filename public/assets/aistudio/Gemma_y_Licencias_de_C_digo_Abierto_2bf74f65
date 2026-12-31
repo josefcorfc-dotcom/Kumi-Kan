@@ -1,0 +1,25 @@
+﻿Gemma y Licencias de Código Abierto
+Aunque la plataforma web de Gemini es software propietario, Google ofrece alternativas abiertas para desarrolladores e investigadores, además de que existen diversas licencias estándar en la industria del software libre.
+1. Gemma: Modelos de pesos abiertos de Google
+Gemma es una familia de modelos de inteligencia artificial ligeros y de última generación construidos a partir de la misma investigación y tecnología que se utilizó para crear Gemini.
+* ¿Qué significa "pesos abiertos" (open weights)? Permite a los desarrolladores descargar los archivos del modelo, ejecutarlo localmente en sus propias computadoras o servidores, ajustarlo (fine-tuning) con sus propios datos e integrarlo en aplicaciones.
+* Términos de uso de Gemma: Se distribuye bajo una licencia comercialmente permisiva (Gemma Terms of Use), lo que permite su uso en proyectos personales, académicos y comerciales, siempre que se respeten las políticas de uso responsable.
+* Dónde encontrarlo: Está disponible en plataformas como Kaggle, Hugging Face y Google AI Studio.
+2. Principales Licencias de Código Abierto (Open Source)
+En el mundo del software, si deseas crear, usar o compartir un proyecto de código abierto, generalmente se elige una de estas licencias:
+Licencia
+	Tipo
+	Características principales
+	MIT
+	Permisiva
+	Muy corta y sencilla. Permite usar, copiar, modificar y vender el software con casi ninguna restricción, solo manteniendo el aviso de copyright original.
+	Apache 2.0
+	Permisiva
+	Similar a la MIT, pero añade una concesión explícita de patentes y exige documentar los cambios realizados en el código. Muy común en proyectos empresariales e IA.
+	GNU GPL v3
+	Copyleft
+	Permite usar y modificar el código, pero exige que cualquier obra derivada también se publique bajo la misma licencia GPL (con el código abierto disponible).
+	BSD (2 y 3 cláusulas)
+	Permisiva
+	Muy parecida a la MIT. La versión de 3 cláusulas prohíbe usar el nombre de los creadores originales para promocionar productos derivados sin permiso.
+	¿Te interesa profundizar en cómo descargar y usar Gemma en tu equipo, o buscas elegir una licencia para algún proyecto propio?
